@@ -7,7 +7,7 @@
 
 | Учасник | Підсистема | Код |
 |---|---|---|
-| Єлізавета Зененко | Користувачі, доступ, курси й матеріали; архітектура | `backend/app/core`, `modules/auth`, `modules/courses`, `infrastructure/storage.py`, каркас фронтенду |
+| Єлізавета | Користувачі, доступ, курси й матеріали; архітектура | `backend/app/core`, `modules/auth`, `modules/courses`, `infrastructure/storage.py`, каркас фронтенду |
 | Михайло | Завдання, тести, оцінювання | `backend/app/modules/assessments`, `frontend/src/pages/assessments` |
 | Ярослав | Комунікація, сповіщення, аналітика; CI/CD | `backend/app/modules/communication`, `worker.py`, `.github/workflows`, `deploy`, `load` |
 
