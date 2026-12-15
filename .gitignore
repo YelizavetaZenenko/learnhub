@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+backend/test.db
+
+# Node
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+
+# Секрети і локальні файли
+.env
+deploy/.env
+deploy/backups/
+.idea/
+.vscode/
+.DS_Store
+*.tsbuildinfo
+.import_linter_cache/
