@@ -1,0 +1,49 @@
+[importlinter]
+root_package = app
+
+[importlinter:contract:core]
+name = Ядро не залежить від модулів
+type = forbidden
+source_modules = app.core
+forbidden_modules = app.modules
+
+[importlinter:contract:auth]
+name = auth не залежить від інших модулів
+type = forbidden
+source_modules = app.modules.auth
+forbidden_modules =
+    app.modules.courses
+    app.modules.assessments
+    app.modules.communication
+
+[importlinter:contract:courses]
+name = courses не залежить від assessments і communication
+type = forbidden
+source_modules = app.modules.courses
+forbidden_modules =
+    app.modules.assessments
+    app.modules.communication
+
+[importlinter:contract:assessments]
+name = assessments звертається до інших модулів лише через interfaces
+type = forbidden
+source_modules = app.modules.assessments
+forbidden_modules =
+    app.modules.courses.service
+    app.modules.courses.router
+    app.modules.auth.service
+    app.modules.auth.router
+    app.modules.communication
+
+[importlinter:contract:communication]
+name = communication звертається до інших модулів лише через interfaces
+type = forbidden
+source_modules = app.modules.communication
+forbidden_modules =
+    app.modules.courses.service
+    app.modules.courses.router
+    app.modules.assessments.service
+    app.modules.assessments.router
+    app.modules.assessments.repository
+    app.modules.auth.service
+    app.modules.auth.router

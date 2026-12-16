@@ -1,0 +1,84 @@
+# Сервер: образи з GitHub Container Registry, секрети — у файлі .env поруч (див. .env.example)
+#   TAG=<sha> docker compose -f docker-compose.prod.yml up -d
+name: learnhub
+
+x-backend: &backend
+  image: ghcr.io/${IMAGE_OWNER}/learnhub-api:${TAG:-latest}
+  env_file: .env
+  restart: always
+
+services:
+  api:
+    <<: *backend
+    deploy:
+      replicas: 2
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health/ready"]
+      interval: 10s
+      retries: 6
+
+  worker:
+    <<: *backend
+    entrypoint: ["python", "-m", "app.worker"]
+
+  postgres:
+    image: postgres:16
+    env_file: .env
+    restart: always
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "learnhub"]
+      interval: 5s
+
+  redis:
+    image: redis:7
+    restart: always
+
+  minio:
+    image: pgsty/minio
+    command: server /data
+    env_file: .env
+    restart: always
+    volumes: [miniodata:/data]
+
+  nginx:
+    image: ghcr.io/${IMAGE_OWNER}/learnhub-web:${TAG:-latest}
+    restart: always
+    ports: ["80:80"]
+    depends_on: [api]
+
+  # Щоденна резервна копія бази і файлів, зберігання 14 днів (NFR-04)
+  backup-db:
+    image: postgres:16
+    env_file: .env
+    restart: always
+    volumes: [./backups:/backups]
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        while true; do
+          pg_dump -h postgres -U learnhub learnhub | gzip > /backups/db-$$(date +%F).sql.gz
+          find /backups -name 'db-*.sql.gz' -mtime +14 -delete
+          sleep 86400
+        done
+
+  backup-files:
+    image: alpine:3.20
+    restart: always
+    volumes:
+      - miniodata:/data:ro
+      - ./backups/files:/backups/files
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        while true; do
+          tar czf /backups/files/files-$$(date +%F).tar.gz -C /data .
+          find /backups/files -name 'files-*.tar.gz' -mtime +14 -delete
+          sleep 86400
+        done
+
+volumes:
+  pgdata:
+  miniodata:
