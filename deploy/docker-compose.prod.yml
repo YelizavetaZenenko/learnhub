@@ -37,7 +37,7 @@ services:
     restart: always
 
   minio:
-    image: minio/minio
+    image: pgsty/minio
     command: server /data
     env_file: .env
     restart: always
@@ -65,15 +65,19 @@ services:
         done
 
   backup-files:
-    image: minio/mc
-    env_file: .env
+    image: alpine:3.20
     restart: always
-    volumes: [./backups/files:/backups/files]
+    volumes:
+      - miniodata:/data:ro
+      - ./backups/files:/backups/files
     entrypoint: ["sh", "-c"]
     command:
       - |
-        mc alias set local http://minio:9000 $$MINIO_ROOT_USER $$MINIO_ROOT_PASSWORD
-        while true; do mc mirror --overwrite local/files /backups/files; sleep 86400; done
+        while true; do
+          tar czf /backups/files/files-$$(date +%F).tar.gz -C /data .
+          find /backups/files -name 'files-*.tar.gz' -mtime +14 -delete
+          sleep 86400
+        done
 
 volumes:
   pgdata:
